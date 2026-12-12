@@ -17,9 +17,12 @@ tanpa biaya. Kombinasi yang dipakai:
 2. Pilih **MySQL**, plan **Free**, region terdekat (mis. `google-asia-southeast1`).
 3. Tunggu sampai status **Running**.
 4. Buka tab **Overview** → catat **Host**, **Port**, **User** (`avnadmin`), **Password**.
-5. Buka tab **Databases** → buat database `ticket` (atau pakai `defaultdb`).
-6. Unduh **CA Certificate** (`ca.pem`) dari halaman Overview, lalu simpan ke
-   folder `docker/ca.pem` di repo ini. File ini ikut ter-build ke image.
+5. Buka tab **Databases** → buat database `ticket`.
+
+> **TLS:** Aiven mewajibkan koneksi terenkripsi. Konfigurasi ini memakai
+> `MYSQL_ATTR_SSL_VERIFY_SERVER_CERT=false`, artinya TLS tetap aktif tetapi
+> sertifikat server tidak diverifikasi, sehingga `ca.pem` tidak perlu
+> disertakan ke image. Cukup untuk pemakaian internal.
 
 ## 2. Push repo ke GitHub
 
@@ -55,11 +58,10 @@ git push -u origin main
 | `DB_CONNECTION` | `mysql` |
 | `DB_HOST` | Host dari Aiven |
 | `DB_PORT` | Port dari Aiven |
-| `DB_DATABASE` | `ticket` (atau `defaultdb`) |
+| `DB_DATABASE` | `ticket` |
 | `DB_USERNAME` | `avnadmin` |
 | `DB_PASSWORD` | password dari Aiven |
-| `MYSQL_ATTR_SSL_CA` | `/var/www/html/docker/ca.pem` |
-| `MYSQL_ATTR_SSL_VERIFY_SERVER_CERT` | `true` |
+| `MYSQL_ATTR_SSL_VERIFY_SERVER_CERT` | `false` |
 | `SESSION_DRIVER` | `file` |
 | `CACHE_STORE` | `file` |
 | `QUEUE_CONNECTION` | `sync` |
