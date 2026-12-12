@@ -1,0 +1,1403 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+/*
+ | TicketBoard — frosted glass over a silver room.
+ |
+ | The ground is a cool grey wash (lilac at the top-left, a breath of sage at
+ | the bottom-right) with blurred black orbs and three clear glass lenses
+ | floating in it. Every work surface is a pane of frosted glass laid over that
+ | light. Ticket rows are the exception: solid paper slips, so long verification
+ | text is never read through the frost.
+ |
+ | The palette is monochrome on purpose: ink, silver, white. The only colour on
+ | screen is the status traffic light — red, amber, green — so a ticket's state
+ | is the loudest thing in the room.
+ */
+@theme {
+    --font-sans: 'Archivo', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+
+    --color-ground: #d3d7dc;
+    --color-shell: rgba(255, 255, 255, 0.28);
+
+    /* Panes. */
+    --color-panel: rgba(255, 255, 255, 0.12);
+    --color-panel-deep: #f7f8fa;
+    --color-panel-lift: #eceef1;
+
+    --color-ink: #14161a;
+    --color-ink-soft: #41474f;
+    --color-ink-faint: #5b6169;
+
+    --color-hairline: #d8dbe0;
+    --color-hairline-strong: #b0b5bc;
+
+    /* Signal: graphite. Primary action and focus only. */
+    --color-signal: #1b1e23;
+    --color-signal-deep: #0e1013;
+    --color-ember: #3b414a;
+
+    /* State colours. Traffic light, never one shade. */
+    --color-bottle: #2c6b4c;
+    --color-brass: #8a6409;
+    --color-vermilion: #b03a26;
+    --color-slateblue: #41627d;
+
+    /* Legacy chassis aliases kept so older markup still resolves. */
+    --color-chassis: rgba(255, 255, 255, 0.12);
+    --color-chassis-deep: #eceef1;
+    --color-chassis-line: #d8dbe0;
+    --color-chassis-ink: #14161a;
+    --color-chassis-ink-soft: #5b6169;
+}
+
+html {
+    font-size: clamp(13px, 0.3vw + 10px, 15px);
+}
+
+/*
+ | Motion tokens.
+ |
+ | The board is an instrument, not a slideshow: movement is short, physical and
+ | never repeats on its own except for the orbs drifting in the room. Every
+ | animation is opt-in and every one of them is switched off under
+ | prefers-reduced-motion (see the block at the end of this file).
+ */
+:root {
+    --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-in-soft: cubic-bezier(0.4, 0, 1, 1);
+    --ease-spring: cubic-bezier(0.34, 1.42, 0.64, 1);
+    --dur-quick: 140ms;
+    --dur-base: 220ms;
+    --dur-slow: 420ms;
+}
+
+body {
+    overflow-x: hidden;
+    font-feature-settings: 'cv05' 1;
+    background-color: var(--color-ground);
+    background-image:
+        radial-gradient(900px 720px at 2% -12%, rgba(178, 176, 208, 0.62), transparent 64%),
+        radial-gradient(760px 620px at 104% 8%, rgba(196, 203, 214, 0.85), transparent 62%),
+        radial-gradient(900px 760px at 82% 112%, rgba(186, 204, 192, 0.62), transparent 66%),
+        radial-gradient(700px 600px at 38% 54%, rgba(255, 255, 255, 0.75), transparent 70%);
+    background-attachment: fixed;
+}
+
+/*
+ | The orbs. Fixed to the viewport, behind everything, so panes always have
+ | something to frost. Two are black (heavy blur), three are clear lenses with a
+ | bright rim and a specular dot — the reference image's floating glass.
+ */
+.orbs {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.orbs > * {
+    position: absolute;
+    display: block;
+    border-radius: 999px;
+    animation-duration: 26s;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+    will-change: transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .orb-dark-a,
+    .lens-b {
+        animation-name: drift-a;
+    }
+
+    .orb-dark-b,
+    .lens-a {
+        animation-name: drift-b;
+        animation-duration: 32s;
+    }
+
+    .orb-dark-c,
+    .lens-c {
+        animation-name: drift-c;
+        animation-duration: 38s;
+    }
+}
+
+.orb-dark {
+    background: radial-gradient(circle at 36% 32%, #2b2f35 0%, #14161a 46%, #0a0b0d 100%);
+    filter: blur(26px);
+    opacity: 0.72;
+}
+
+.orb-dark-a {
+    width: 280px;
+    height: 280px;
+    left: -96px;
+    top: 58%;
+}
+
+.orb-dark-b {
+    width: 236px;
+    height: 236px;
+    right: -84px;
+    top: 0%;
+}
+
+.orb-dark-c {
+    width: 150px;
+    height: 150px;
+    right: 22%;
+    top: -58px;
+    filter: blur(18px);
+    opacity: 0.55;
+}
+
+/*
+ | Lens: clear glass sphere. Bright rim on the lit side, dark rim on the far
+ | side, soft sheen across the upper-left, one sharp specular dot.
+ */
+.lens {
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    background-image:
+        radial-gradient(circle at 30% 26%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.35) 16%, rgba(255, 255, 255, 0) 38%),
+        radial-gradient(circle at 70% 82%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 34%),
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.16) 40%, rgba(150, 160, 172, 0.34) 78%, rgba(255, 255, 255, 0.7) 100%);
+    box-shadow:
+        inset 0 2px 10px rgba(255, 255, 255, 0.85),
+        inset 0 -8px 18px rgba(120, 130, 145, 0.35),
+        0 26px 48px -22px rgba(20, 24, 30, 0.5);
+    backdrop-filter: blur(6px) saturate(120%);
+}
+
+.lens::after {
+    content: '';
+    position: absolute;
+    top: 14%;
+    left: 22%;
+    width: 16%;
+    height: 12%;
+    border-radius: 999px;
+    background: #ffffff;
+    filter: blur(1px);
+    opacity: 0.95;
+}
+
+.lens-a {
+    width: 168px;
+    height: 168px;
+    left: -84px;
+    top: 16%;
+}
+
+.lens-b {
+    width: 128px;
+    height: 128px;
+    right: -62px;
+    top: 54%;
+}
+
+.lens-c {
+    width: 84px;
+    height: 84px;
+    left: 34%;
+    bottom: -46px;
+    opacity: 0.85;
+}
+
+/*
+ | The inner field. Same orbs, but they live inside the content column so the
+ | frosted panes have something to bite on wherever the sidebar is not. They
+ | are dimmer than the outer orbs: texture for the frost, never a subject.
+ */
+.orbs-inner {
+    z-index: -1;
+    border-radius: 26px;
+}
+
+.orb-dark-in {
+    width: 320px;
+    height: 320px;
+    left: 28%;
+    top: 30%;
+    filter: blur(32px);
+    opacity: 0.42;
+}
+
+.lens-in {
+    width: 112px;
+    height: 112px;
+    left: 44%;
+    bottom: 4%;
+    opacity: 0.55;
+}
+
+/* A whisper of grain so the ground is not a flat wash. */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.028;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+::selection {
+    background: rgba(27, 30, 35, 0.18);
+    color: var(--color-ink);
+}
+
+:focus-visible {
+    outline: 2px solid var(--color-signal);
+    outline-offset: 2px;
+}
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(20, 22, 26, 0.24) transparent;
+}
+
+*::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+*::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background-clip: content-box;
+    background-color: rgba(20, 22, 26, 0.24);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(20, 22, 26, 0.36);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html {
+        scroll-behavior: smooth;
+    }
+}
+
+@layer components {
+    /*
+     | Glass pane. Light enters at the top-left and thins toward the
+     | bottom-right, so the surface reads as a sheet with thickness rather than
+     | a flat translucent box. The bright top edge is the thickness.
+     */
+    .panel {
+        position: relative;
+        isolation: isolate;
+        border: 1px solid rgba(255, 255, 255, 0.72);
+        border-radius: 20px;
+        background-image:
+            linear-gradient(163deg, rgba(255, 255, 255, 0.46), rgba(255, 255, 255, 0.08) 46%, rgba(255, 255, 255, 0.20));
+        background-color: var(--color-panel);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.95),
+            0 0 0 1px rgba(20, 24, 30, 0.07),
+            0 34px 64px -40px rgba(20, 24, 30, 0.55);
+        backdrop-filter: blur(30px) saturate(125%);
+    }
+
+    /*
+     | Glass over glass. A pane that sits on top of another pane frosts what is
+     | behind it, but a translucent backdrop over a translucent parent has
+     | almost nothing to show. These panes therefore carry a touch more white
+     | so the depth reads as a second sheet, not a hole.
+     */
+    .glass-pane {
+        position: relative;
+        isolation: isolate;
+        border: 1px solid rgba(255, 255, 255, 0.78);
+        border-radius: 20px;
+        background-image:
+            linear-gradient(163deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.24) 46%, rgba(255, 255, 255, 0.34));
+        background-color: rgba(255, 255, 255, 0.2);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.98),
+            0 0 0 1px rgba(20, 24, 30, 0.07),
+            0 34px 64px -40px rgba(20, 24, 30, 0.5);
+        backdrop-filter: blur(30px) saturate(125%);
+    }
+
+    .glass-pane::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        background: linear-gradient(150deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 40%);
+        pointer-events: none;
+    }
+
+    /* Specular streak: light grazing the top-left corner of every pane. */
+    .panel::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        background: linear-gradient(150deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 40%);
+        pointer-events: none;
+    }
+
+    /* Inset well used for rows, inputs and quiet surfaces inside a pane. */
+    .well {
+        border: 1px solid rgba(255, 255, 255, 0.75);
+        border-radius: 12px;
+        background-color: rgba(255, 255, 255, 0.46);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    /*
+     | Paper slip. Long text never sits on glass: it is printed on pale stock
+     | laid on top of the pane, so a paragraph can be read for minutes without
+     | the room bleeding through it.
+     */
+    .slip {
+        border: 1px solid var(--color-hairline);
+        border-radius: 6px;
+        background-color: var(--color-panel-deep);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.95),
+            0 1px 2px rgba(20, 24, 30, 0.12);
+    }
+
+    /*
+     | Signature surface: the big pane from the reference. Same glass, but
+     | taller, softer, with a double sheen so the summary reads as the one
+     | object the room is lit for.
+     */
+    .hero-ember {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.82);
+        border-radius: 26px;
+        background-image:
+            radial-gradient(120% 120% at 88% -10%, rgba(255, 255, 255, 0.75), transparent 58%),
+            radial-gradient(90% 110% at 0% 110%, rgba(190, 200, 212, 0.5), transparent 62%),
+            linear-gradient(158deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.18) 46%, rgba(255, 255, 255, 0.32) 100%);
+        background-color: rgba(255, 255, 255, 0.16);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.98),
+            0 0 0 1px rgba(20, 24, 30, 0.08),
+            0 40px 80px -44px rgba(20, 24, 30, 0.62);
+        backdrop-filter: blur(32px) saturate(130%);
+    }
+
+    .panel-heading {
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        color: var(--color-ink);
+    }
+
+    /* Field name or unit only — never a decorative kicker. */
+    .plate-label {
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--color-ink-faint);
+    }
+
+    .readout {
+        font-size: 30px;
+        font-weight: 600;
+        line-height: 1;
+        letter-spacing: -0.035em;
+        font-variant-numeric: tabular-nums;
+        color: var(--color-ink);
+    }
+
+    .num {
+        font-variant-numeric: tabular-nums;
+    }
+
+    .field {
+        height: 34px;
+        width: 100%;
+        border: 1px solid var(--color-hairline-strong);
+        border-radius: 9px;
+        background-color: rgba(255, 255, 255, 0.6);
+        padding-inline: 10px;
+        font-size: 12.5px;
+        color: var(--color-ink);
+        outline: none;
+        transition: border-color 140ms ease-out, background-color 140ms ease-out, box-shadow 140ms ease-out;
+    }
+
+    .field:hover {
+        border-color: var(--color-ink-faint);
+        background-color: rgba(255, 255, 255, 0.8);
+    }
+
+    .field:focus {
+        border-color: var(--color-signal);
+        background-color: #ffffff;
+        box-shadow: 0 0 0 3px rgba(27, 30, 35, 0.14);
+    }
+
+    .field::placeholder {
+        color: var(--color-ink-faint);
+    }
+
+    .field::-webkit-calendar-picker-indicator {
+        opacity: 0.65;
+        cursor: pointer;
+    }
+
+    .field option,
+    select.field option {
+        background-color: #f7f8fa;
+        color: var(--color-ink);
+    }
+
+    .textarea {
+        border: 1px solid var(--color-hairline-strong);
+        border-radius: 11px;
+        background-color: rgba(255, 255, 255, 0.6);
+        padding: 10px 12px;
+        font-size: 12.5px;
+        line-height: 1.6;
+        color: var(--color-ink);
+        outline: none;
+        transition: border-color 140ms ease-out, background-color 140ms ease-out, box-shadow 140ms ease-out;
+    }
+
+    .textarea::placeholder {
+        color: var(--color-ink-faint);
+    }
+
+    .textarea:focus {
+        border-color: var(--color-signal);
+        background-color: #ffffff;
+        box-shadow: 0 0 0 3px rgba(27, 30, 35, 0.14);
+    }
+
+    .btn {
+        display: inline-flex;
+        height: 34px;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        border: 1px solid var(--color-hairline-strong);
+        border-radius: 9px;
+        padding-inline: 13px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--color-ink);
+        background-color: rgba(255, 255, 255, 0.58);
+        backdrop-filter: blur(14px);
+        transition:
+            transform var(--dur-quick) var(--ease-out-soft),
+            background-color var(--dur-quick) ease-out,
+            border-color var(--dur-quick) ease-out,
+            color var(--dur-quick) ease-out,
+            box-shadow var(--dur-quick) ease-out;
+    }
+
+    .btn:hover {
+        background-color: rgba(255, 255, 255, 0.9);
+        border-color: var(--color-ink-faint);
+        box-shadow: 0 8px 18px -14px rgba(20, 24, 30, 0.7);
+    }
+
+    .btn:active {
+        transform: scale(0.97);
+    }
+
+    .btn-primary {
+        border-color: var(--color-signal-deep);
+        background-image: linear-gradient(180deg, #33383f, #1b1e23 62%, #0e1013);
+        color: #f3f4f6;
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.22),
+            0 12px 24px -16px rgba(14, 16, 19, 0.9);
+    }
+
+    .btn-primary:hover {
+        border-color: #000000;
+        background-image: linear-gradient(180deg, #3d434b, #22262c 62%, #121418);
+        color: #ffffff;
+    }
+
+    .btn-quiet {
+        border-color: transparent;
+        background-color: transparent;
+        color: var(--color-ink-soft);
+        backdrop-filter: none;
+    }
+
+    .btn-quiet:hover {
+        border-color: var(--color-hairline);
+        background-color: rgba(255, 255, 255, 0.55);
+        color: var(--color-ink);
+    }
+
+    .btn-danger {
+        border-color: rgba(176, 58, 38, 0.35);
+        background-color: rgba(176, 58, 38, 0.08);
+        color: var(--color-vermilion);
+    }
+
+    .btn-danger:hover {
+        border-color: rgba(176, 58, 38, 0.6);
+        background-color: rgba(176, 58, 38, 0.16);
+    }
+
+    /* Pale slip button, used on the big hero pane. */
+    .btn-plate {
+        display: inline-flex;
+        height: 34px;
+        align-items: center;
+        gap: 6px;
+        border: 1px solid var(--color-hairline-strong);
+        border-radius: 9px;
+        background-color: #f7f8fa;
+        padding-inline: 15px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--color-ink);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.95),
+            0 10px 22px -16px rgba(20, 24, 30, 0.75);
+        transition:
+            transform var(--dur-quick) var(--ease-out-soft),
+            background-color var(--dur-quick) ease-out,
+            box-shadow var(--dur-quick) ease-out;
+    }
+
+    .btn-plate:hover {
+        background-color: #ffffff;
+        transform: translateY(-1px);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.95),
+            0 14px 26px -16px rgba(20, 24, 30, 0.75);
+    }
+
+    .btn-plate:active {
+        transform: translateY(0) scale(0.98);
+    }
+
+    /* Serial plate: the ticket number, printed on a scrap of paper. */
+    .serial {
+        display: inline-flex;
+        height: 22px;
+        align-items: center;
+        border: 1px solid var(--color-hairline);
+        border-radius: 5px;
+        background-color: var(--color-panel-deep);
+        padding-inline: 6px;
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        font-variant-numeric: tabular-nums;
+        color: var(--color-ink);
+    }
+
+    /*
+     | Punch rail: three cells, one per stage. Each filled cell keeps its own
+     | colour — vermilion, brass, bottle — so a finished ticket reads as a
+     | traffic light rather than a solid green bar. This is the only colour in
+     | the interface.
+     */
+    .punch {
+        display: block;
+        width: 14px;
+        height: 18px;
+        border: 1px solid var(--color-hairline-strong);
+        border-radius: 3px;
+        background-color: rgba(255, 255, 255, 0.72);
+        transition:
+            transform var(--dur-quick) var(--ease-out-soft),
+            border-color var(--dur-quick) ease-out,
+            background-color var(--dur-quick) ease-out;
+    }
+
+    .punch:hover {
+        border-color: var(--color-ink-faint);
+        background-color: #ffffff;
+        transform: translateY(-1px) scale(1.06);
+    }
+
+    .punch:active {
+        transform: scale(0.9);
+    }
+
+    .punch-on {
+        border-color: rgba(20, 24, 30, 0.28);
+        background-color: rgba(255, 255, 255, 0.95);
+    }
+
+    .punch-on::after {
+        content: '';
+        display: block;
+        width: 8px;
+        height: 12px;
+        margin: 2px;
+        border-radius: 1px;
+        background-color: var(--color-ink-faint);
+        animation: stamp 300ms var(--ease-spring) both;
+    }
+
+    .punch-on[data-tone='belum']::after {
+        background-color: var(--color-vermilion);
+    }
+
+    .punch-on[data-tone='progress']::after {
+        background-color: var(--color-brass);
+    }
+
+    .punch-on[data-tone='selesai']::after {
+        background-color: var(--color-bottle);
+    }
+
+    .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        height: 22px;
+        flex-shrink: 0;
+        white-space: nowrap;
+        border: 1px solid var(--color-hairline);
+        border-radius: 999px;
+        padding-inline: 8px;
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--color-ink-soft);
+        background-color: rgba(255, 255, 255, 0.58);
+    }
+
+    .chip-tone-brass {
+        border-color: rgba(138, 100, 9, 0.35);
+        background-color: rgba(196, 149, 20, 0.12);
+        color: var(--color-brass);
+    }
+
+    .chip-tone-bottle {
+        border-color: rgba(44, 107, 76, 0.35);
+        background-color: rgba(44, 107, 76, 0.12);
+        color: var(--color-bottle);
+    }
+
+    .chip-tone-vermilion {
+        border-color: rgba(176, 58, 38, 0.35);
+        background-color: rgba(176, 58, 38, 0.12);
+        color: var(--color-vermilion);
+    }
+
+    .chip-tone-slate {
+        border-color: rgba(65, 98, 125, 0.35);
+        background-color: rgba(65, 98, 125, 0.12);
+        color: var(--color-slateblue);
+    }
+
+    /* Segmented meter: a bar scale, not a progress ring. */
+    .meter {
+        display: flex;
+        gap: 3px;
+        height: 8px;
+    }
+
+    .meter > span {
+        flex: 1 1 0;
+        border-radius: 999px;
+        background-color: rgba(20, 24, 30, 0.1);
+    }
+
+    /* Ledger row: a work-in-progress ticket carries a brass edge on the left. */
+    .row-accent-progress {
+        box-shadow: inset 3px 0 0 var(--color-brass);
+    }
+
+    /* Navigation link in the shell rail. */
+    .rail-link {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        padding: 7px 9px;
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--color-ink-faint);
+        transition:
+            background-color var(--dur-quick) ease-out,
+            border-color var(--dur-quick) ease-out,
+            color var(--dur-quick) ease-out,
+            transform var(--dur-quick) var(--ease-out-soft);
+    }
+
+    .rail-link:hover {
+        background-color: rgba(255, 255, 255, 0.55);
+        color: var(--color-ink);
+        transform: translateX(2px);
+    }
+
+    .rail-link:active {
+        transform: translateX(1px) scale(0.99);
+    }
+
+    .rail-link-active {
+        border-color: var(--color-hairline);
+        background-color: var(--color-panel-deep);
+        color: var(--color-ink);
+        font-weight: 600;
+        box-shadow:
+            inset 3px 0 0 var(--color-signal),
+            inset 0 1px 0 rgba(255, 255, 255, 0.95);
+        animation: rail-flag 320ms var(--ease-out-soft) both;
+    }
+
+    .rail-link-active .rail-icon {
+        color: var(--color-signal);
+    }
+
+    .rail-icon {
+        display: inline-flex;
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        color: currentColor;
+    }
+}
+
+/* ---------------------------------------------------------------------------
+ | Motion
+ |
+ | Four verbs only: things settle into place (rise), panes acknowledge the
+ | pointer (lift), state changes are stamped (pop), and the room breathes
+ | (drift). Nothing bounces for its own sake.
+ | ------------------------------------------------------------------------ */
+
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes settle {
+    from {
+        opacity: 0;
+        transform: scale(0.965);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes stamp {
+    0% {
+        transform: scale(0.6);
+    }
+    60% {
+        transform: scale(1.14);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes pop-in {
+    from {
+        opacity: 0;
+        transform: scale(0.92) translate3d(0, -6px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translate3d(0, 0, 0);
+    }
+}
+
+@keyframes drop-in {
+    from {
+        opacity: 0;
+        transform: translate3d(0, -8px, 0) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+@keyframes flash-out {
+    to {
+        opacity: 0;
+        transform: translate3d(0, -6px, 0);
+    }
+}
+
+@keyframes draw-line {
+    from {
+        stroke-dashoffset: 260;
+    }
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* The room: orbs and lenses drift a few pixels, very slowly. */
+@keyframes drift-a {
+    0%,
+    100% {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+        transform: translate3d(14px, -22px, 0) scale(1.04);
+    }
+}
+
+@keyframes drift-b {
+    0%,
+    100% {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    50% {
+        transform: translate3d(-18px, 16px, 0) scale(0.96);
+    }
+}
+
+@keyframes drift-c {
+    0%,
+    100% {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    33% {
+        transform: translate3d(10px, 12px, 0) scale(1.05);
+    }
+    66% {
+        transform: translate3d(-12px, 6px, 0) scale(0.97);
+    }
+}
+
+/* Ripple under the pointer on primary actions. */
+@keyframes ripple {
+    from {
+        opacity: 0.45;
+        transform: scale(0);
+    }
+    to {
+        opacity: 0;
+        transform: scale(2.6);
+    }
+}
+
+/* The active rail link flags itself once when the page lands. */
+@keyframes rail-flag {
+    from {
+        opacity: 0;
+        transform: translateX(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Entrance: rows and panes settle in, staggered by --i from the markup. */
+.animate-rise {
+    animation: rise var(--dur-slow) var(--ease-out-soft) both;
+    animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+.animate-settle {
+    animation: settle var(--dur-slow) var(--ease-out-soft) both;
+    animation-delay: calc(var(--i, 0) * 45ms);
+}
+
+/* A pane or slip that answers the pointer. */
+.lift {
+    transition:
+        transform var(--dur-base) var(--ease-out-soft),
+        box-shadow var(--dur-base) var(--ease-out-soft),
+        border-color var(--dur-quick) ease-out,
+        background-color var(--dur-quick) ease-out;
+    will-change: transform;
+}
+
+.lift:hover {
+    transform: translateY(-2px);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.98),
+        0 0 0 1px rgba(20, 24, 30, 0.08),
+        0 28px 46px -30px rgba(20, 24, 30, 0.5);
+}
+
+.lift:active {
+    transform: translateY(0);
+    transition-duration: var(--dur-quick);
+}
+
+/* A slip that answers the pointer, without the glass shadow. */
+.lift-slip {
+    transition:
+        transform var(--dur-base) var(--ease-out-soft),
+        box-shadow var(--dur-base) var(--ease-out-soft),
+        border-color var(--dur-quick) ease-out,
+        background-color var(--dur-quick) ease-out;
+}
+
+.lift-slip:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-hairline-strong);
+    background-color: #ffffff;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.98),
+        0 14px 24px -16px rgba(20, 24, 30, 0.42);
+}
+
+.lift-slip:active {
+    transform: translateY(0) scale(0.997);
+    transition-duration: var(--dur-quick);
+}
+
+/* Press feedback shared by every control. */
+.press {
+    transition:
+        transform var(--dur-quick) var(--ease-out-soft),
+        background-color var(--dur-quick) ease-out,
+        border-color var(--dur-quick) ease-out,
+        color var(--dur-quick) ease-out,
+        box-shadow var(--dur-quick) ease-out;
+}
+
+.press:active {
+    transform: scale(0.97);
+}
+
+/* A status change is stamped, not faded. */
+.is-stamped {
+    animation: stamp 320ms var(--ease-spring) both;
+}
+
+/* Popover / dropdown reveal. */
+.animate-pop {
+    transform-origin: top right;
+    animation: pop-in var(--dur-base) var(--ease-out-soft) both;
+}
+
+.animate-drop {
+    animation: drop-in var(--dur-base) var(--ease-out-soft) both;
+}
+
+/* Mobile rail slides in from the edge. */
+.animate-slide-rail {
+    animation: drop-in 260ms var(--ease-out-soft) both;
+}
+
+/* Flash message leaving. */
+.is-leaving {
+    animation: flash-out 180ms var(--ease-in-soft) both;
+}
+
+/* Meter and progress bars fill from zero once, then stay. */
+.meter-fill {
+    transform-origin: left center;
+    animation: meter-grow 700ms var(--ease-out-soft) both;
+    animation-delay: calc(160ms + var(--i, 0) * 60ms);
+}
+
+@keyframes meter-grow {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
+}
+
+/* Sparkline: the line draws itself, the area fades in behind it. */
+.spark-line {
+    stroke-dasharray: 260;
+    animation: draw-line 900ms var(--ease-out-soft) 200ms both;
+}
+
+.spark-area {
+    animation: fade-in 700ms ease-out 500ms both;
+}
+
+.spark-dot {
+    animation: stamp 380ms var(--ease-spring) 900ms both;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+/* Pagination / tab counters: a short highlight when a value changes. */
+.num-flash {
+    animation: fade-in 220ms ease-out both;
+}
+
+/*
+ | Leaving a page: the whole board settles a hair and dims, so the next page
+ | arrives as a continuation rather than a white flash.
+ */
+.is-leaving-page body > .relative {
+    opacity: 0.55;
+    transform: scale(0.995);
+    transition:
+        opacity 160ms var(--ease-in-soft),
+        transform 160ms var(--ease-in-soft);
+}
+
+/*
+ | Reduced motion: the board stops moving. Entrances are instant, hovers only
+ | change colour, and the orbs hold still.
+ */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.001ms !important;
+        animation-delay: 0ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .lift:hover,
+    .lift-slip:hover,
+    .lift-slip:active,
+    .press:active {
+        transform: none;
+    }
+}
+
+/* ---------------------------------------------------------------------------
+ | Ticket card in three dimensions
+ |
+ | A ticket row is a physical slip of paper on the board, not a flat rectangle.
+ | Depth comes from three things only: a real edge (the ::before slab peeking
+ | out at the bottom), a two-part shadow (contact + cast), and a small
+ | perspective tilt that follows the pointer.
+ |
+ | The tilt is driven by --tilt-x / --tilt-y, written by resources/js/app.js.
+ | Defaults are 0deg, so with JS off the card still has depth, it just does not
+ | turn. Everything is switched off under prefers-reduced-motion.
+ | ------------------------------------------------------------------------ */
+
+.ticket-3d {
+    --tilt-x: 0deg;
+    --tilt-y: 0deg;
+    --lift: 0px;
+    --edge: 3px;
+
+    position: relative;
+    z-index: 0;
+    isolation: isolate;
+    transform:
+        perspective(900px)
+        rotateX(var(--tilt-x))
+        rotateY(var(--tilt-y))
+        translate3d(0, var(--lift), 0);
+    transform-style: preserve-3d;
+    transition:
+        transform var(--dur-base) var(--ease-out-soft),
+        box-shadow var(--dur-base) var(--ease-out-soft),
+        border-color var(--dur-quick) ease-out;
+    will-change: transform;
+}
+
+/*
+ | The edge: the same slip of paper seen from the side. It sits behind the card
+ | and hangs past the bottom by --edge, so the card reads as a sheet with
+ | thickness rather than a rectangle with a border.
+ |
+ | The card's own paper is painted by ::after, not by the element background:
+ | an element's background paints above its negative z-index pseudo-elements,
+ | so the slab would otherwise be hidden behind the card.
+ */
+.ticket-3d::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    border: 1px solid var(--color-hairline-strong);
+    border-radius: inherit;
+    background-color: var(--color-panel-lift);
+    transform: translate3d(0, var(--edge), -2px);
+    transition: transform var(--dur-base) var(--ease-out-soft);
+}
+
+.ticket-3d::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-color: var(--color-panel-deep);
+    transition: background-color var(--dur-quick) ease-out;
+}
+
+.ticket-3d:hover::after {
+    background-color: #ffffff;
+}
+
+.ticket-3d.ticket-3d-done::after {
+    background-color: #f2f7f3;
+}
+
+/* Resting state: barely off the board. */
+.ticket-3d {
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        0 1px 0 var(--color-hairline-strong),
+        0 2px 3px -1px rgba(18, 28, 34, 0.16),
+        0 6px 12px -8px rgba(18, 28, 34, 0.28);
+}
+
+/* Hover: the card lifts, the edge grows, the cast shadow deepens. */
+.ticket-3d:hover,
+.ticket-3d:focus-within {
+    --lift: -3px;
+    --edge: 5px;
+
+    z-index: 1;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.98),
+        0 1px 0 var(--color-hairline-strong),
+        0 4px 6px -2px rgba(18, 28, 34, 0.18),
+        0 16px 26px -14px rgba(18, 28, 34, 0.4);
+}
+
+/* Pressed: settles back down, edge compresses. */
+.ticket-3d:active {
+    --lift: 0px;
+    --edge: 2px;
+
+    transition-duration: var(--dur-quick);
+}
+
+/* Keep the row's own status accent readable on top of the slab. */
+.ticket-3d.row-accent-progress {
+    box-shadow:
+        inset 3px 0 0 var(--color-brass),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        0 1px 0 var(--color-hairline-strong),
+        0 2px 3px -1px rgba(18, 28, 34, 0.16),
+        0 6px 12px -8px rgba(18, 28, 34, 0.28);
+}
+
+.ticket-3d.row-accent-progress:hover,
+.ticket-3d.row-accent-progress:focus-within {
+    box-shadow:
+        inset 3px 0 0 var(--color-brass),
+        inset 0 1px 0 rgba(255, 255, 255, 0.98),
+        0 1px 0 var(--color-hairline-strong),
+        0 4px 6px -2px rgba(18, 28, 34, 0.18),
+        0 16px 26px -14px rgba(18, 28, 34, 0.4);
+}
+
+/* A finished ticket sits a shade flatter and lighter. */
+.ticket-3d.ticket-3d-done::before {
+    background-color: #e8efe9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ticket-3d,
+    .ticket-3d:hover,
+    .ticket-3d:focus-within,
+    .ticket-3d:active {
+        --tilt-x: 0deg;
+        --tilt-y: 0deg;
+        --lift: 0px;
+        --edge: 3px;
+
+        transform: none;
+    }
+}
+
+/* ---------------------------------------------------------------------------
+ | Detail ticket: two columns of equal height, long text scrolls in place
+ |
+ | The detail page is a fixed-height working board. The left column and the
+ | right column stretch to the same height, and inside each one the long
+ | reading surfaces (Penjelasan detail, Bukti pengecekan) scroll on their own
+ | instead of pushing the page taller. Header and footer of each pane stay
+ | pinned, so the reader never loses the label or the action.
+ | ------------------------------------------------------------------------ */
+
+.detail-columns {
+    align-items: stretch;
+}
+
+/*
+ | On xl the page becomes a fixed-height board: the grid fills the space left
+ | between the shell header and the bottom of the viewport, so both columns end
+ | at the same line and the inner scrollers get a definite height to fill.
+ | --detail-chrome is the header + gutters; dvh keeps mobile browser chrome out
+ | of the calculation.
+ */
+@media (min-width: 1280px) {
+    .detail-columns {
+        height: calc(100dvh - var(--detail-chrome, 9.5rem));
+        min-height: 30rem;
+    }
+}
+
+/* Each column is a flex stack that fills the row height. */
+.detail-stack {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+/*
+ | The scroller: takes the leftover height of its column, then scrolls.
+ | min-height:0 is what lets a flex child shrink below its content size.
+ |
+ | The fade at the bottom is opt-in: it only appears when data-overflowing is
+ | set by JS, i.e. when there really is more text below the fold.
+ */
+.detail-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+}
+
+.detail-scroll[data-overflowing] {
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent 100%);
+}
+
+/* Room for the fade and the scrollbar. */
+.detail-scroll > * {
+    padding-inline-end: 2px;
+}
+
+/*
+ | Below xl the two columns stack, so there is no shared row height to match.
+ | Give the scrollers a sane cap so a very long ticket still scrolls in place
+ | rather than making the page endless.
+ */
+@media (max-width: 1279px) {
+    .detail-scroll {
+        max-height: 22rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .detail-scroll {
+        scroll-behavior: auto;
+    }
+}
+
+/* ---------------------------------------------------------------------------
+ | Modal
+ |
+ | A reading surface, not a dialog box: it lifts out of the board with the same
+ | settle gesture the panes use, and the body underneath dims rather than
+ | disappearing. The page behind is locked so a long ticket does not scroll
+ | away while the reader is inside the modal.
+ | ------------------------------------------------------------------------ */
+
+body.is-modal-open {
+    overflow: hidden;
+}
+
+@keyframes modal-in {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+@keyframes modal-backdrop-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes modal-out {
+    from {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: translate3d(0, 8px, 0) scale(0.985);
+    }
+}
+
+[data-modal-panel] {
+    animation: modal-in 260ms var(--ease-out-soft) both;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        0 0 0 1px rgba(20, 24, 30, 0.08),
+        0 40px 80px -32px rgba(20, 24, 30, 0.6);
+}
+
+[data-modal-backdrop] {
+    animation: modal-backdrop-in 200ms ease-out both;
+}
+
+[data-modal].is-closing [data-modal-panel] {
+    animation: modal-out 170ms var(--ease-in-soft) both;
+}
+
+[data-modal].is-closing [data-modal-backdrop] {
+    animation: modal-backdrop-in 170ms var(--ease-in-soft) reverse both;
+}
+
+/* The modal's own scroller grows with its content up to the panel cap. */
+[data-modal-panel] .detail-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+}
+
+@media (max-width: 1279px) {
+    [data-modal-panel] .detail-scroll {
+        max-height: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-modal-panel],
+    [data-modal-backdrop],
+    [data-modal].is-closing [data-modal-panel],
+    [data-modal].is-closing [data-modal-backdrop] {
+        animation-duration: 0.001ms !important;
+    }
+}

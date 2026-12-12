@@ -1,0 +1,277 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-11T00:00:00.000Z",
+  "title": "Design System: TicketBoard",
+  "extensions": {
+    "colorMeta": {
+      "chassis": {
+        "role": "neutral",
+        "displayName": "Graphite Chassis",
+        "canonical": "#22262a",
+        "tonalRamp": ["#14171a", "#191c1f", "#1f2327", "#22262a", "#2b3035", "#3a3f45", "#5b6167", "#9ba0a6"]
+      },
+      "chassis-deep": {
+        "role": "neutral",
+        "displayName": "Chassis Well",
+        "canonical": "#191c1f",
+        "tonalRamp": ["#0f1113", "#141619", "#171a1d", "#191c1f", "#23272b", "#33383d", "#54595f", "#93989e"]
+      },
+      "chassis-line": {
+        "role": "neutral",
+        "displayName": "Chassis Seam",
+        "canonical": "#3a3f45",
+        "tonalRamp": ["#23272b", "#2a2e33", "#31363b", "#3a3f45", "#4a5057", "#5f666e", "#868d95", "#b4bac0"]
+      },
+      "chassis-ink": {
+        "role": "neutral",
+        "displayName": "Chassis Ink",
+        "canonical": "#e4e2dd",
+        "tonalRamp": ["#6d6b66", "#86847f", "#a09e98", "#b9b7b1", "#cbc9c3", "#d8d6d1", "#e4e2dd", "#f3f2ef"]
+      },
+      "chassis-ink-soft": {
+        "role": "neutral",
+        "displayName": "Chassis Ink Soft",
+        "canonical": "#9ba0a6",
+        "tonalRamp": ["#4a4f55", "#5b6067", "#6d7279", "#7e848b", "#8d9299", "#9ba0a6", "#bcc0c4", "#dde0e2"]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Ground",
+        "canonical": "#e2e4e4",
+        "tonalRamp": ["#6a6d6d", "#828585", "#9a9d9d", "#b2b5b5", "#c7caca", "#d5d8d8", "#e2e4e4", "#f2f3f3"]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Work Surface",
+        "canonical": "#f7f8f8",
+        "tonalRamp": ["#7b7d7d", "#949797", "#adb0b0", "#c6c9c9", "#dde0e0", "#eaeded", "#f7f8f8", "#fcfdfd"]
+      },
+      "panel-deep": {
+        "role": "neutral",
+        "displayName": "Sunken Surface",
+        "canonical": "#eaedec",
+        "tonalRamp": ["#6f7271", "#878a89", "#a0a3a2", "#b8bbba", "#cdd0cf", "#dde0df", "#eaedec", "#f7f8f8"]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#1b1e22",
+        "tonalRamp": ["#101215", "#15181b", "#181b1f", "#1b1e22", "#262a2f", "#363b41", "#585e65", "#979da4"]
+      },
+      "ink-soft": {
+        "role": "neutral",
+        "displayName": "Ink Soft",
+        "canonical": "#44484d",
+        "tonalRamp": ["#24272a", "#2d3034", "#36393e", "#44484d", "#565b61", "#6d737a", "#92979d", "#c0c4c8"]
+      },
+      "ink-faint": {
+        "role": "neutral",
+        "displayName": "Ink Faint",
+        "canonical": "#5d6166",
+        "tonalRamp": ["#2f3235", "#3a3d41", "#474b4f", "#5d6166", "#6f747a", "#858a90", "#a7abaf", "#cfd2d5"]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#d0d4d3",
+        "tonalRamp": ["#5f6262", "#767a79", "#8e9291", "#a5a9a8", "#babebd", "#c6cac9", "#d0d4d3", "#e8eae9"]
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Hairline Strong",
+        "canonical": "#aeb3b2",
+        "tonalRamp": ["#4d5050", "#606363", "#747777", "#878b8a", "#9a9e9d", "#a6aba9", "#aeb3b2", "#d6d9d8"]
+      },
+      "signal": {
+        "role": "primary",
+        "displayName": "Signal Yellow",
+        "canonical": "#e6b31e",
+        "tonalRamp": ["#4a3705", "#6e5207", "#936e0c", "#b98b13", "#d2a317", "#e6b31e", "#f0cf72", "#f9ecc4"]
+      },
+      "signal-deep": {
+        "role": "primary",
+        "displayName": "Signal Deep",
+        "canonical": "#c2950d",
+        "tonalRamp": ["#3d2f04", "#5c4606", "#7d5f09", "#9c770c", "#b0880e", "#c2950d", "#dbb44f", "#f0dda6"]
+      },
+      "bottle": {
+        "role": "tertiary",
+        "displayName": "Bottle Green",
+        "canonical": "#2c6b4c",
+        "tonalRamp": ["#0e2319", "#143324", "#1c4934", "#245a40", "#2c6b4c", "#3f8a65", "#79b399", "#c6e0d4"]
+      },
+      "brass": {
+        "role": "tertiary",
+        "displayName": "Aged Brass",
+        "canonical": "#8a6409",
+        "tonalRamp": ["#2c2003", "#3f2e04", "#553f06", "#6c4e07", "#7b5908", "#8a6409", "#bb9431", "#e2ce9b"]
+      },
+      "vermilion": {
+        "role": "tertiary",
+        "displayName": "Vermilion",
+        "canonical": "#b03a26",
+        "tonalRamp": ["#38120c", "#4e1a11", "#692318", "#8a2d1e", "#9c3322", "#b03a26", "#d2796a", "#eec3bc"]
+      },
+      "slateblue": {
+        "role": "tertiary",
+        "displayName": "Slate Blue",
+        "canonical": "#41627d",
+        "tonalRamp": ["#152029", "#1c2c39", "#263c4d", "#314d63", "#3a5771", "#41627d", "#7f9bb2", "#c6d5e0"]
+      }
+    },
+    "typographyMeta": {
+      "title": { "displayName": "Title", "purpose": "Judul halaman di header, satu per layar." },
+      "heading": { "displayName": "Heading", "purpose": "Judul panel dan nama bagian." },
+      "body": { "displayName": "Body", "purpose": "Teks isi, nilai field, paragraf penjelasan." },
+      "label": { "displayName": "Label", "purpose": "Nama field dan satuan, kapital berjarak." },
+      "readout": { "displayName": "Readout", "purpose": "Angka besar di pelat dashboard." }
+    },
+    "shadows": [
+      {
+        "name": "dropdown-lift",
+        "value": "0 8px 20px -8px rgba(27, 30, 34, 0.45)",
+        "purpose": "Hanya menu dropdown aksi ticket agar terlepas dari baris di bawahnya."
+      }
+    ],
+    "motion": [
+      { "name": "ease-standard", "value": "cubic-bezier(0.4, 0, 0.2, 1)", "purpose": "Transisi warna border dan latar pada kontrol." },
+      { "name": "duration-control", "value": "120ms", "purpose": "Durasi hover/fokus kontrol; cukup untuk mengonfirmasi, tidak untuk menghibur." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ],
+    "layout": {
+      "sidebarWidth": "240px",
+      "contentMaxWidth": "none",
+      "gutter": "12px",
+      "panelPadding": "12px 14px",
+      "rootFontSize": "clamp(13px, 0.3vw + 10px, 15px)",
+      "targetViewports": ["1280x800", "1440x900"]
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Satu aksi utama per layar. Tidak dipakai untuk navigasi atau status.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Add Ticket</button>",
+      "css": ".ds-btn { display: inline-flex; height: 32px; align-items: center; justify-content: center; gap: 6px; border: 1px solid #aeb3b2; border-radius: 2px; padding-inline: 10px; font-family: 'Archivo', ui-sans-serif, system-ui, sans-serif; font-size: 12.5px; font-weight: 600; color: #1b1e22; background: #f7f8f8; cursor: pointer; transition: background-color 120ms cubic-bezier(0.4,0,0.2,1), border-color 120ms cubic-bezier(0.4,0,0.2,1); } .ds-btn:hover { background: #eaedec; border-color: #5d6166; } .ds-btn:active { background: #e2e4e4; } .ds-btn:focus-visible { outline: 2px solid #c2950d; outline-offset: 2px; } .ds-btn-primary { border-color: #c2950d; background: #e6b31e; color: #1b1e22; } .ds-btn-primary:hover { background: #d9a714; border-color: #a67d08; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Aksi pendukung: Detail, Export, Batal, Cari.",
+      "html": "<button class=\"ds-btn\">Detail</button>",
+      "css": ".ds-btn { display: inline-flex; height: 32px; align-items: center; justify-content: center; gap: 6px; border: 1px solid #aeb3b2; border-radius: 2px; padding-inline: 10px; font-family: 'Archivo', ui-sans-serif, system-ui, sans-serif; font-size: 12.5px; font-weight: 600; color: #1b1e22; background: #f7f8f8; cursor: pointer; transition: background-color 120ms cubic-bezier(0.4,0,0.2,1), border-color 120ms cubic-bezier(0.4,0,0.2,1); } .ds-btn:hover { background: #eaedec; border-color: #5d6166; } .ds-btn:focus-visible { outline: 2px solid #c2950d; outline-offset: 2px; }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Aksi destruktif, dipisah dari aksi lain.",
+      "html": "<button class=\"ds-btn-danger\">Hapus</button>",
+      "css": ".ds-btn-danger { display: inline-flex; height: 32px; align-items: center; justify-content: center; border: 1px solid #dcb9b1; border-radius: 2px; padding-inline: 10px; font-family: 'Archivo', ui-sans-serif, system-ui, sans-serif; font-size: 12.5px; font-weight: 600; color: #b03a26; background: transparent; cursor: pointer; } .ds-btn-danger:hover { border-color: #b03a26; background: #f7ece9; } .ds-btn-danger:focus-visible { outline: 2px solid #b03a26; outline-offset: 2px; }"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Input dan select, 32px, radius 2px, fokus memakai border ink + inset.",
+      "html": "<input class=\"ds-field\" placeholder=\"Cari judul, modul, PIC\">",
+      "css": ".ds-field { height: 32px; width: 100%; border: 1px solid #aeb3b2; border-radius: 2px; background: #f7f8f8; padding-inline: 8px; font-family: 'Archivo', ui-sans-serif, system-ui, sans-serif; font-size: 12.5px; color: #1b1e22; outline: none; transition: border-color 120ms cubic-bezier(0.4,0,0.2,1); } .ds-field::placeholder { color: #5d6166; } .ds-field:hover { border-color: #5d6166; } .ds-field:focus { border-color: #1b1e22; box-shadow: inset 0 0 0 1px #1b1e22; }"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Permukaan kerja. Tidak pernah bersarang di dalam panel lain.",
+      "html": "<section class=\"ds-panel\"><h2 class=\"ds-panel-heading\">Penjelasan detail</h2><p class=\"ds-panel-note\">Satu baris untuk satu ticket.</p></section>",
+      "css": ".ds-panel { border: 1px solid #d0d4d3; border-radius: 2px; background: #f7f8f8; padding: 12px 14px; font-family: 'Archivo', ui-sans-serif, system-ui, sans-serif; } .ds-panel-heading { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; color: #1b1e22; } .ds-panel-note { margin: 2px 0 0; font-size: 12px; color: #5d6166; }"
+    },
+    {
+      "name": "Serial Plate",
+      "kind": "chip",
+      "description": "Nomor ticket sebagai tag stok bertanda #.",
+      "html": "<span class=\"ds-serial\">#27</span>",
+      "css": ".ds-serial { display: inline-flex; height: 20px; align-items: center; border: 1px solid #aeb3b2; border-radius: 2px; background: #eaedec; padding-inline: 5px; font-family: 'Archivo', ui-sans-serif, system-ui, sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; color: #1b1e22; }"
+    },
+    {
+      "name": "Punch Rail",
+      "kind": "custom",
+      "description": "Status ticket sebagai tiga sel; isi bertambah sesuai tahap (Belum 1, Progress 2, Selesai 3).",
+      "html": "<span class=\"ds-rail\"><span class=\"ds-punch ds-punch-on\" data-tone=\"selesai\"></span><span class=\"ds-punch ds-punch-on\" data-tone=\"selesai\"></span><span class=\"ds-punch ds-punch-on\" data-tone=\"selesai\"></span></span>",
+      "css": ".ds-rail { display: inline-flex; gap: 2px; } .ds-punch { display: block; width: 16px; height: 16px; border: 1px solid #aeb3b2; border-radius: 1px; background: #f7f8f8; } .ds-punch:hover { border-color: #1b1e22; } .ds-punch-on { border-color: #1b1e22; } .ds-punch-on::after { content: ''; display: block; width: 8px; height: 8px; margin: 3px; background: #1b1e22; } .ds-punch-on[data-tone='progress']::after { background: #8a6409; } .ds-punch-on[data-tone='selesai']::after { background: #2c6b4c; }"
+    },
+    {
+      "name": "Status Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Label status/prioritas: hanya tepi dan teks berwarna, tanpa latar penuh.",
+      "html": "<span class=\"ds-chip ds-chip-bottle\">LENGKAP</span>",
+      "css": ".ds-chip { display: inline-flex; height: 20px; align-items: center; gap: 5px; border: 1px solid #aeb3b2; border-radius: 2px; padding-inline: 6px; font-family: 'Archivo', ui-sans-serif, system-ui, sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #44484d; background: transparent; } .ds-chip-bottle { border-color: #a9c4b6; color: #2c6b4c; } .ds-chip-brass { border-color: #dcc48c; color: #8a6409; } .ds-chip-vermilion { border-color: #dcb9b1; color: #b03a26; } .ds-chip-slate { border-color: #b2c2cf; color: #41627d; }"
+    },
+    {
+      "name": "Ledger Row",
+      "kind": "custom",
+      "description": "Baris daftar ticket/bukti di dalam panel; garis atas, bukan kartu. Ticket Progress memakai tepi kiri brass.",
+      "html": "<div class=\"ds-row\"><span class=\"ds-row-rail\"><span class=\"ds-dot ds-dot-brass\"></span><span class=\"ds-serial\">#8</span><span class=\"ds-chip ds-chip-brass\">SEDANG</span></div><div class=\"ds-row-main\"><a class=\"ds-row-title\" href=\"#\">Daftar Inquiry: filter tanggal, customer, status</a><p class=\"ds-row-meta\">Sales / Inquiry &middot; RIO, WEBSTER</p></div></div>",
+      "css": ".ds-row { display: flex; align-items: center; gap: 12px; border-top: 1px solid #d0d4d3; padding: 10px 12px; font-family: 'Archivo', ui-sans-serif, system-ui, sans-serif; background: #f7f8f8; transition: background-color 120ms cubic-bezier(0.4,0,0.2,1); } .ds-row:hover { background: #eaedec; } .ds-row:first-child { border-top: 0; } .ds-row-progress { box-shadow: inset 2px 0 0 #8a6409; } .ds-row-rail { display: inline-flex; align-items: center; gap: 8px; } .ds-dot { width: 8px; height: 8px; border-radius: 1px; display: inline-block; } .ds-dot-brass { background: #8a6409; } .ds-row-main { min-width: 0; flex: 1; } .ds-row-title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 600; color: #1b1e22; text-decoration: none; } .ds-row-meta { margin: 2px 0 0; font-size: 12px; color: #5d6166; }"
+    },
+    {
+      "name": "Dashboard Readout",
+      "kind": "custom",
+      "description": "Pelat angka: label kapital, angka 26px tabular, satu baris keterangan.",
+      "html": "<div class=\"ds-readout\"><p class=\"ds-plate-label\">Total ticket</p><p class=\"ds-readout-value\">15</p><p class=\"ds-readout-note\">Seluruh ticket terdaftar</p></div>",
+      "css": ".ds-readout { border: 1px solid #d0d4d3; border-radius: 2px; background: #f7f8f8; padding: 10px 12px; font-family: 'Archivo', ui-sans-serif, system-ui, sans-serif; } .ds-plate-label { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: #5d6166; } .ds-readout-value { margin: 6px 0 0; font-size: 26px; font-weight: 600; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: #1b1e22; } .ds-readout-note { margin: 4px 0 0; font-size: 12px; color: #5d6166; }"
+    },
+    {
+      "name": "Sidebar Navigation",
+      "kind": "nav",
+      "description": "Chassis graphite. Item aktif memakai border signal; item pasif chassis-ink-soft.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-item ds-nav-item-active\" href=\"#\">Ticket List</a><a class=\"ds-nav-item\" href=\"#\">Today Ticket<span class=\"ds-nav-count\">8</span></a></nav>",
+      "css": ".ds-nav { display: flex; flex-direction: column; gap: 4px; width: 240px; padding: 10px; background: #22262a; font-family: 'Archivo', ui-sans-serif, system-ui, sans-serif; } .ds-nav-item { display: flex; align-items: center; gap: 10px; border: 1px solid transparent; border-radius: 2px; padding: 8px 10px; font-size: 12.5px; font-weight: 500; color: #9ba0a6; text-decoration: none; } .ds-nav-item:hover { background: rgba(255,255,255,0.04); color: #ffffff; } .ds-nav-item-active { border-color: #e6b31e; background: rgba(255,255,255,0.07); color: #ffffff; } .ds-nav-count { margin-left: auto; font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 600; color: #9ba0a6; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Plat Inventaris",
+    "overview": "TicketBoard terlihat seperti peralatan yang disimpan di rak logam: chassis graphite gelap sebagai rangka, permukaan kerja aluminium terang sebagai tempat data diletakkan, dan satu-satunya warna yang berani adalah kuning sinyal pada tombol tindakan utama. Tidak ada dekorasi yang tidak mengerjakan sesuatu. Setiap pemisah adalah garis rambut 1px, bukan bayangan; setiap sudut hampir tegak (2px) karena pelat tidak dibuat membulat.\n\nBahasa bentuknya diambil dari pelat identitas dan papan punch: nomor ticket dicetak sebagai serial plate, dan status ticket ditampilkan sebagai rel tiga sel yang terisi sesuai tahap (kosong = Belum, separuh = Progress, penuh = Selesai). Ini bukan gamifikasi — tidak ada lencana, tidak ada perayaan, tidak ada progres melingkar. Rel itu hanya cara membaca tiga keadaan dengan satu pandangan.\n\nPengguna tunggalnya admin QA di laptop 1280–1440px, bekerja berjam-jam dengan teks teknis panjang. Karena itu tipe dipilih untuk dibaca, bukan untuk dipamerkan: satu keluarga (Archivo), tangga ukuran rapat, angka tabular di semua tempat yang berbaris.",
+    "keyCharacteristics": [
+      "Chassis graphite + work surface aluminium; kontras material, bukan kontras warna.",
+      "Hairline 1px sebagai satu-satunya pemisah. Tanpa shadow, tanpa gradient, tanpa glow.",
+      "Radius 2px (sel 1px). Sudut tegak dianggap benar.",
+      "Satu aksen: signal yellow #e6b31e, hanya untuk aksi utama.",
+      "Status dibaca sebagai rel punch tiga sel; prioritas dibaca sebagai titik + chip.",
+      "Semua angka memakai tabular-nums."
+    ],
+    "rules": [
+      { "name": "The One Signal Rule", "body": "Kuning sinyal hanya boleh muncul pada tindakan utama dan penanda navigasi aktif. Kalau kuning dipakai untuk status atau hiasan, tombol utama berhenti terbaca sebagai tombol utama.", "section": "colors" },
+      { "name": "The Flat Ground Rule", "body": "Latar halaman selalu ground abu netral. Krem, beige, dan off-white hangat dilarang — itu default \"selera\" yang tidak dipilih.", "section": "colors" },
+      { "name": "The Tabular Rule", "body": "Semua angka yang berbaris vertikal (nomor ticket, tanggal, hitungan, kolom) memakai font-variant-numeric: tabular-nums. Angka proporsional hanya untuk teks berjalan.", "section": "typography" },
+      { "name": "The No-Kicker Rule", "body": "Tidak ada label kecil berjarak di atas judul sebagai hiasan. Label berjarak hanya boleh menamai field atau satuan.", "section": "typography" },
+      { "name": "The Hairline Rule", "body": "Kalau sesuatu perlu dipisahkan, tambahkan garis 1px. Jangan tambahkan shadow, gradient, atau latar abu-abu baru.", "section": "elevation" },
+      { "name": "The No-Glow Rule", "body": "Tidak ada gradient, tidak ada blur hias, tidak ada cincin berwarna di sekitar kartu. Fokus memakai outline 2px signal-deep dengan offset 2px.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do pakai signal (#e6b31e) hanya untuk satu aksi utama per layar dan penanda navigasi aktif.",
+      "Do pisahkan bagian dengan border 1px hairline (#d0d4d3), bukan shadow atau latar baru.",
+      "Do pertahankan radius 2px untuk pelat, tombol, field, dan chip; 1px untuk sel punch.",
+      "Do tampilkan status sebagai punch rail tiga sel dan prioritas sebagai titik + chip.",
+      "Do pakai tabular-nums pada setiap angka yang berbaris.",
+      "Do jaga ukuran teks fungsional minimal 12px, termasuk label kapital.",
+      "Do biarkan row-accent-progress menandai hanya ticket yang sedang Progress."
+    ],
+    "donts": [
+      "Don't menambahkan gradient, glow, atau shadow selain dropdown-lift pada menu aksi.",
+      "Don't memakai latar krem/beige hangat; ground tetap #e2e4e4.",
+      "Don't memakai radius 8px ke atas, pill, atau kartu bulat.",
+      "Don't membuat kartu di dalam kartu; daftar adalah baris bergaris di dalam satu panel.",
+      "Don't mengubah warna makna status: Belum netral, Progress brass, Selesai bottle.",
+      "Don't mengubah format, urutan, atau nama kolom export Excel/PDF.",
+      "Don't memakai kuning sinyal untuk status, badge, atau grafik data."
+    ]
+  }
+}
