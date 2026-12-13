@@ -303,10 +303,12 @@ class TicketExportTest extends TestCase
         $this->assertStringContainsString("Modul : Laporan / Laporan performance outbound\r\n", $text);
         $this->assertStringContainsString("Metode: Verifikasi read-only (GET API + inspeksi bundle JS)\r\n", $text);
 
-        $this->assertStringContainsString("A. KOLOM GUDANG ASAL MASIH MUNCUL\r\n- Di laporan performance masih muncul kolom \"Gudang asal\".", $text);
+        $this->assertStringContainsString("- Di laporan performance masih muncul kolom \"Gudang asal\".", $text);
+        $this->assertStringNotContainsString('A. KOLOM GUDANG ASAL MASIH MUNCUL', $text);
 
         $this->assertStringContainsString("YANG DIHARAPKAN / RENCANA PERBAIKAN\r\n".str_repeat('-', 80), $text);
         $this->assertStringContainsString("1. Hapus kolom \"Gudang asal\" dari laporan.\r\n2. Susunan kolom mengikuti template.", $text);
+        $this->assertStringNotContainsString("- Hapus kolom \"Gudang asal\" dari laporan.", $text);
 
         $this->assertStringNotContainsString('*Bukti*', $text);
         $this->assertStringNotContainsString('Buka halaman job order', $text);
@@ -314,7 +316,27 @@ class TicketExportTest extends TestCase
         $this->assertStringNotContainsString('Kolom sudah hilang dari layar', $text);
     }
 
-    public function test_text_export_marks_finished_ticket_and_keeps_validation_section(): void
+    public function test_text_export_does_not_include_the_validation_result(): void
+    {
+        $ticket = Ticket::factory()->create([
+            'nomor' => 21,
+            'kondisi_sekarang' => 'Kolom gudang asal masih muncul.',
+            'hasil_diharapkan' => 'Kolom gudang asal dihapus.',
+            'hasil_validasi' => 'Sudah divalidasi ulang oleh QA pada 10 Desember.',
+        ]);
+
+        $text = (string) $this->get(route('exports.ticket-text', $ticket))->streamedContent();
+
+        $this->assertStringContainsString('Kolom gudang asal masih muncul.', $text);
+        $this->assertStringContainsString('YANG DIHARAPKAN / RENCANA PERBAIKAN', $text);
+        $this->assertStringContainsString('Kolom gudang asal dihapus.', $text);
+        $this->assertStringNotContainsString('- Kolom gudang asal dihapus.', $text);
+        $this->assertStringNotContainsString('1. Kolom gudang asal dihapus.', $text);
+        $this->assertStringNotContainsString('HASIL VALIDASI', $text);
+        $this->assertStringNotContainsString('Sudah divalidasi ulang oleh QA', $text);
+    }
+
+    public function test_text_export_marks_finished_ticket_and_leaves_out_validation_section(): void
     {
         $ticket = Ticket::factory()->selesai('2026-12-10')->create([
             'nomor' => 5,
@@ -334,10 +356,41 @@ class TicketExportTest extends TestCase
         $text = (string) $this->get(route('exports.ticket-text', $ticket))->streamedContent();
 
         $this->assertStringContainsString('Status : Selesai diperbaiki dan selesai dikerjakan 10 Desember 2026.', $text);
-        $this->assertStringContainsString("HASIL VALIDASI\r\n".str_repeat('-', 80), $text);
-        $this->assertStringContainsString('PREVIEW SUDAH TAMPIL DI TAB BARU.', $text);
+        $this->assertStringNotContainsString('HASIL VALIDASI', $text);
+        $this->assertStringNotContainsString('PREVIEW SUDAH TAMPIL DI TAB BARU.', $text);
+        $this->assertStringNotContainsString('Preview sudah tampil di tab baru.', $text);
         $this->assertStringNotContainsString('YANG DIHARAPKAN', $text);
         $this->assertStringNotContainsString('diverifikasi', $text);
+    }
+
+    public function test_text_export_writes_detail_fields_verbatim_without_adding_bullets_or_numbers(): void
+    {
+        $kondisi = "Masalah muncul di dua tempat:\n"
+            ."- Laporan performance masih menampilkan kolom \"Gudang asal\".\n"
+            ."- Export Excel ikut membawa kolom tersebut.\n"
+            ."\n"
+            ."Catatan: hanya di lingkungan produksi.";
+
+        $harapan = "- Hapus kolom \"Gudang asal\".\n"
+            ."  Lanjut cek template export.\n"
+            ."- Susunan kolom mengikuti template.";
+
+        $ticket = Ticket::factory()->create([
+            'nomor' => 31,
+            'kondisi_sekarang' => $kondisi,
+            'hasil_diharapkan' => $harapan,
+        ]);
+
+        $text = (string) $this->get(route('exports.ticket-text', $ticket))->streamedContent();
+
+        $this->assertStringContainsString(str_replace("\n", "\r\n", $kondisi), $text);
+        $this->assertStringContainsString(str_replace("\n", "\r\n", $harapan), $text);
+
+        // Tidak ada penomoran/bullet tambahan dari exporter.
+        $this->assertStringNotContainsString('A. ', $text);
+        $this->assertStringNotContainsString('- Masalah muncul', $text);
+        $this->assertStringNotContainsString('1. - Hapus kolom', $text);
+        $this->assertStringNotContainsString('1. Hapus kolom', $text);
     }
 
     public function test_export_page_offers_excel_and_pdf_buttons_for_every_export(): void

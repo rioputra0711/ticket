@@ -8,8 +8,14 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Menyusun file .txt satu ticket dengan format laporan investigasi:
- * kop (judul + Modul + Metode), bagian masalah bernomor A/B/C, lalu
- * bagian "Yang diharapkan" dan "Hasil validasi" bila diisi.
+ * kop (judul + Modul + Metode), isi "Kondisi sekarang" apa adanya, lalu
+ * bagian "Yang diharapkan" bila diisi.
+ *
+ * Isi field ditulis apa adanya — bullet dan nomor mengikuti yang diketik
+ * di field detail ticket, tidak ditambah atau dihapus oleh exporter.
+ *
+ * "Hasil validasi" sengaja tidak ikut: file ini dibaca sebagai laporan
+ * masalah, sedangkan catatan validasi tetap tersimpan di aplikasi.
  */
 class TicketTextExporter
 {
@@ -33,16 +39,11 @@ class TicketTextExporter
         $blocks = [];
         $blocks[] = $this->header($ticket);
 
-        $blocks[] = $this->sections($ticket->kondisi_sekarang);
+        $blocks[] = $this->verbatim($ticket->kondisi_sekarang);
 
-        $harapan = $this->orderedList($ticket->hasil_diharapkan);
+        $harapan = $this->verbatim($ticket->hasil_diharapkan);
         if ($harapan !== '') {
             $blocks[] = $this->titled('YANG DIHARAPKAN / RENCANA PERBAIKAN', $harapan);
-        }
-
-        $validasi = $this->sections($ticket->hasil_validasi);
-        if ($validasi !== '') {
-            $blocks[] = $this->titled('HASIL VALIDASI', $validasi);
         }
 
         $blocks[] = $this->footer($ticket);
@@ -95,153 +96,46 @@ class TicketTextExporter
     }
 
     /**
-     * Susun bagian A, B, C, ... Satu baris "Label: isi" dianggap awal bagian
-     * baru; baris lain digabung ke bagian yang sedang berjalan.
+     * Tulis isi field apa adanya: bullet, nomor, dan urutan baris tidak
+     * ditambah atau diubah oleh exporter. Hanya dibungkus pada kolom 80,
+     * dan baris yang menjorok tetap menjorok.
      */
-    private function sections(?string $text): string
-    {
-        $sections = $this->parse($text);
-
-        if ($sections === []) {
-            return '';
-        }
-
-        $letters = range('A', 'Z');
-        $blocks = [];
-
-        foreach ($sections as $index => $section) {
-            $heading = ($letters[$index] ?? (string) ($index + 1)).'. '.$section['title'];
-            $body = $this->bulletList($section['body']);
-
-            $blocks[] = $heading.($body !== '' ? "\r\n".$body : '');
-        }
-
-        return implode("\r\n\r\n", $blocks);
-    }
-
-    private function orderedList(?string $text): string
-    {
-        $items = $this->parseOrdered($text);
-
-        if ($items === []) {
-            return '';
-        }
-
-        $out = [];
-
-        foreach ($items as $index => $item) {
-            $out[] = $this->wrap($item, ($index + 1).'. ');
-        }
-
-        return implode("\r\n", $out);
-    }
-
-    /**
-     * @return array<int, string>
-     */
-    private function parseOrdered(?string $text): array
-    {
-        $items = [];
-
-        foreach (explode("\n", str_replace(["\r\n", "\r"], "\n", (string) $text)) as $line) {
-            $line = trim($line);
-
-            if ($line === '') {
-                continue;
-            }
-
-            $clean = $this->stripMarker($line);
-
-            if ($clean !== '') {
-                $items[] = $clean;
-            }
-        }
-
-        return $items;
-    }
-
-    /**
-     * @return array<int, array{title: string, body: array<int, string>}>
-     */
-    private function parse(?string $text): array
+    private function verbatim(?string $text): string
     {
         $text = trim(str_replace(["\r\n", "\r"], "\n", (string) $text));
 
         if ($text === '') {
-            return [];
+            return '';
         }
 
-        $sections = [];
-
-        foreach (explode("\n", $text) as $line) {
-            $line = trim($line);
-
-            if ($line === '') {
-                continue;
-            }
-
-            $clean = $this->stripMarker($line);
-            $isLabel = $this->isLabel($line);
-            $isNumbered = preg_match('/^\d+[.)]\s*/', $line) === 1;
-
-            if ($isLabel) {
-                $colon = mb_strpos($clean, ':');
-
-                $sections[] = [
-                    'title' => $this->titleCase(rtrim(mb_substr($clean, 0, $colon), ' .')),
-                    'body' => [],
-                ];
-
-                $rest = trim(mb_substr($clean, $colon + 1));
-
-                if ($rest !== '') {
-                    $sections[count($sections) - 1]['body'][] = $rest;
-                }
-
-                continue;
-            }
-
-            if ($sections === []) {
-                $sections[] = $isNumbered
-                    ? ['title' => $this->titleCase($this->leadSentence($clean)), 'body' => []]
-                    : ['title' => $this->titleCase($clean), 'body' => []];
-
-                if ($isNumbered && $this->tailSentence($clean) !== '') {
-                    $sections[0]['body'][] = $this->tailSentence($clean);
-                }
-
-                continue;
-            }
-
-            $sections[count($sections) - 1]['body'][] = $clean;
-        }
-
-        return $sections;
-    }
-
-    private function leadSentence(string $text): string
-    {
-        $position = mb_strpos($text, '. ');
-
-        return $position === false ? $text : mb_substr($text, 0, $position);
-    }
-
-    private function tailSentence(string $text): string
-    {
-        $position = mb_strpos($text, '. ');
-
-        return $position === false ? '' : trim(mb_substr($text, $position + 2));
-    }
-
-    /**
-     * @param  array<int, string>  $lines
-     */
-    private function bulletList(array $lines): string
-    {
         $out = [];
 
-        foreach ($lines as $line) {
-            $out[] = $this->wrap($line, '- ');
+        foreach (explode("\n", $text) as $line) {
+            $line = rtrim($line);
+
+            if ($line === '') {
+                $out[] = '';
+
+                continue;
+            }
+
+            $indent = mb_substr($line, 0, mb_strlen($line) - mb_strlen(ltrim($line)));
+            $line = ltrim($line);
+
+            if ($indent === '' && mb_strlen($line) <= self::WIDTH) {
+                $out[] = $line;
+
+                continue;
+            }
+
+            $wrapped = $this->wrap($line, $indent, $indent.'  ');
+
+            // Baris pendek yang menjorok: pertahankan indent aslinya.
+            if ($indent !== '' && mb_strlen($line) + mb_strlen($indent) <= self::WIDTH) {
+                $wrapped = $indent.$line;
+            }
+
+            $out[] = $wrapped;
         }
 
         return implode("\r\n", $out);
@@ -250,9 +144,8 @@ class TicketTextExporter
     /**
      * Bungkus baris pada kolom 80; lanjutan menjorok tiga spasi.
      */
-    private function wrap(string $line, string $firstPrefix): string
+    private function wrap(string $line, string $firstPrefix, string $continuation = '  '): string
     {
-        $continuation = '  ';
         $width = self::WIDTH - mb_strlen($continuation);
 
         $words = preg_split('/\s+/', $line) ?: [];
@@ -279,38 +172,6 @@ class TicketTextExporter
         $lines[] = $current;
 
         return implode("\r\n", $lines);
-    }
-
-    private function stripMarker(string $line): string
-    {
-        $line = (string) preg_replace('/^\d+[.)]\s*/', '', $line);
-        $line = (string) preg_replace('/^[-*\x{2022}]\s*/u', '', $line);
-
-        return trim($line);
-    }
-
-    /**
-     * Baris "Label: isi" jadi judul bagian. Baris yang sudah bernomor
-     * ("1. ...") tetap dianggap isi.
-     */
-    private function isLabel(string $line): bool
-    {
-        $line = trim($line);
-
-        if (preg_match('/^\d+[.)]\s*/', $line) === 1) {
-            return false;
-        }
-
-        $position = mb_strpos($line, ':');
-
-        return $position !== false && $position > 0 && $position <= 80;
-    }
-
-    private function titleCase(string $title): string
-    {
-        $title = (string) preg_replace('/\s+/', ' ', $title);
-
-        return mb_strtoupper($title);
     }
 
     private function centre(string $text): string
